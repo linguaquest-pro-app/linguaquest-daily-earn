@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LinguaQuest Pro - النسخة النهائية المحدثة</title>
+    <title>LinguaQuest Pro - نسخة المكافآت</title>
     <style>
         :root {
             --primary: #58cc02;
@@ -131,6 +131,12 @@
             box-shadow: 0 4px 0 #1899d6;
         }
 
+        .btn-gold {
+            background: var(--warning);
+            color: #222;
+            box-shadow: 0 4px 0 #d4a600;
+        }
+
         .progress-container {
             width: 100%;
             height: 12px;
@@ -203,7 +209,7 @@
             text-align: center;
         }
 
-        .option-btn.hover { background: #f0f8ff; border-color: var(--secondary); }
+        .option-btn:hover { background: #f0f8ff; border-color: var(--secondary); }
         .option-btn.correct { background: #d7ffb8 !important; border-color: var(--primary) !important; color: var(--primary-dark); }
         .option-btn.wrong { background: #ffdfe0 !important; border-color: var(--danger) !important; color: var(--danger); }
 
@@ -220,6 +226,17 @@
             padding: 20px 0;
         }
         .result-emoji { font-size: 4rem; margin-bottom: 10px; }
+
+        .info-note {
+            margin-top: 14px;
+            padding: 12px;
+            border-radius: 12px;
+            background: #f0f8ff;
+            border: 1px dashed var(--secondary);
+            font-size: 0.88rem;
+            color: #444;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
@@ -263,12 +280,14 @@
             <select id="category-select">
                 <option value="basics" selected>🔥 المستوى 1: الأساسيات والتحيات الشاملة</option>
                 <option value="travel">✈️ المستوى 2: السفر والمطار والفنادق</option>
-                <option value="business">💼 المستوى 3: العمل والمحترفين والتكنولوجيا</option>
-                <option value="emotions">🧠 المستوى 4: المشاعر والحياة اليومية</option>
+                <option value="business" id="vip-business">🔒 المستوى 3: العمل والمحترفين (مكافأة)</option>
+                <option value="emotions" id="vip-emotions">🔒 المستوى 4: المشاعر والحياة اليومية (مكافأة)</option>
             </select>
         </div>
 
         <button class="btn" onclick="startGame()">ابدأ بنك التحديات 🚀</button>
+        <button class="btn btn-gold" id="unlock-vip-btn" onclick="unlockVipLevels()">🎁 افتح المستويات المتقدمة بمكافأة</button>
+        <div class="info-note" id="vip-status">المستويات 1 و2 مفتوحة مجاناً، ويمكن فتح المستويات المتقدمة عبر المكافآت.</div>
     </div>
 
     <!-- شاشة الأسئلة -->
@@ -294,7 +313,7 @@
             <h2 id="result-title">أداء خارق!</h2>
             <p id="result-desc" style="margin: 15px 0; color: #666;"></p>
             <button class="btn" onclick="resetToMenu()">العودة للقائمة الرئيسية</button>
-            <button class="btn btn-secondary" id="reward-btn" style="display:none;" onclick="watchAdForHeart()">🎬 شاهد إعلان لاستعادة قلب (+1 ❤️)</button>
+            <button class="btn btn-secondary" id="reward-btn" style="display:none;" onclick="watchAdForHeart()">🎬 شاهد مكافأة لاستعادة قلب (+1 ❤️)</button>
         </div>
     </div>
 </div>
@@ -325,7 +344,7 @@
             { ar: "تطوير تطبيق الهاتف المحمول", en: "Developing the mobile application", fr: "Développement de l'application mobile", es: "Desarrollo de la aplicación móvil", de: "Entwicklung der mobilen Anwendung" }
         ],
         emotions: [
-            { ar: "أنا متحمس جداً لهذا المشروع", en: "I am very excited about this project", fr: "Je suis très excité par ce projet", es: "Estoy muy emocionado por هذا المشروع", de: "Ich freue mich sehr auf dieses Projekt" },
+            { ar: "أنا متحمس جداً لهذا المشروع", en: "I am very excited about this project", fr: "Je suis très excité par ce projet", es: "Estoy muy emocionado por este proyecto", de: "Ich freue mich sehr auf هذا المشروع" },
             { ar: "لا تقلق، كل شيء تحت السيطرة", en: "Don't worry, everything is under control", fr: "Ne vous inquiétez pas, tout est sous contrôle", es: "No te preocupes, todo está bajo control", de: "Keine Sorge, alles ist unter Kontrolle" },
             { ar: "هذا أمر مذهل حقاً!", en: "This is truly amazing!", fr: "C'est vraiment incroyable !", es: "¡Esto es verdaderamente increíble!", de: "Das ist wirklich erstaunlich!" }
         ]
@@ -339,6 +358,16 @@
     let xp = 0;
     let hearts = 3;
     let canAnswer = true;
+    let vipUnlocked = false;
+
+    function unlockVipLevels() {
+        vipUnlocked = true;
+        document.getElementById('vip-business').innerText = "💼 المستوى 3: العمل والمحترفين (مفتوح)";
+        document.getElementById('vip-emotions').innerText = "🧠 المستوى 4: المشاعر والحياة اليومية (مفتوح)";
+        document.getElementById('vip-status').innerText = "✅ تم فتح جميع المستويات المتقدمة بنجاح!";
+        document.getElementById('unlock-vip-btn').style.display = 'none';
+        playFallbackTone();
+    }
 
     function playAudioDirect() {
         const currentQ = questions[currentIndex];
@@ -383,7 +412,11 @@
         targetLang = targetEl ? targetEl.value : 'en';
         currentCategory = catEl ? catEl.value : 'basics';
 
-        // تصحيح ذكي تلقائي: إذا اختار المستخدم نفس اللغة بالخطأ، يتم تعديل لغة التعلم لتصبح الإنجليزية
+        if ((currentCategory === 'business' || currentCategory === 'emotions') && !vipUnlocked) {
+            alert("هذا المستوى متاح بعد الضغط على زر (افتح المستويات المتقدمة بمكافأة) أولاً.");
+            return;
+        }
+
         if (nativeLang === targetLang) {
             targetLang = (nativeLang === 'ar') ? 'en' : 'ar';
         }
@@ -475,13 +508,13 @@
         } else {
             document.getElementById('result-emoji').innerText = '💔';
             document.getElementById('result-title').innerText = 'انتهت قلوبك!';
-            document.getElementById('result-desc').innerText = 'شاهد إعلاناً قصيراً لاستعادة طاقتك والمتابعة.';
+            document.getElementById('result-desc').innerText = 'استعد قلباً للمتابعة أو ارجع للقائمة الرئيسية.';
             rewardBtn.style.display = 'block';
         }
     }
 
     function watchAdForHeart() {
-        alert("🎬 [محاكاة الإعلان]: تم عرض فيديو قصير بنجاح! تم استعادة قلبك.");
+        alert("🎁 تم منحك قلباً إضافياً (+1 ❤️) بنجاح! يمكنك المتابعة الآن.");
         hearts = 1;
         updateStats();
         switchScreen('quiz-screen');
