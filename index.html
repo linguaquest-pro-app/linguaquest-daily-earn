@@ -319,6 +319,8 @@
 </div>
 
 <script>
+    const ADSTERRA_SMARTLINK = "https://asiafilm.org/4/4b7bf58dc281411f51a8b9d004b7ec3e";
+
     const curriculum = {
         basics: [
             { ar: "مرحباً بك", en: "Welcome", fr: "Bienvenue", es: "Bienvenido", de: "Willkommen" },
@@ -360,7 +362,12 @@
     let canAnswer = true;
     let vipUnlocked = false;
 
+    function triggerAdReward() {
+        window.open(ADSTERRA_SMARTLINK, "_blank", "noopener,noreferrer");
+    }
+
     function unlockVipLevels() {
+        triggerAdReward();
         vipUnlocked = true;
         document.getElementById('vip-business').innerText = "💼 المستوى 3: العمل والمحترفين (مفتوح)";
         document.getElementById('vip-emotions').innerText = "🧠 المستوى 4: المشاعر والحياة اليومية (مفتوح)";
@@ -514,6 +521,7 @@
     }
 
     function watchAdForHeart() {
+        triggerAdReward();
         alert("🎁 تم منحك قلباً إضافياً (+1 ❤️) بنجاح! يمكنك المتابعة الآن.");
         hearts = 1;
         updateStats();
